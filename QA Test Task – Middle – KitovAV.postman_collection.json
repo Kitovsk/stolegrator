@@ -1,0 +1,485 @@
+{
+	"info": {
+		"_postman_id": "f032af8b-c7ae-4a3f-b79b-e2e49374d11a",
+		"name": "QA Test Task – Middle – KitovAV",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "38776245",
+		"_collection_link": "https://api-kit.postman.co/workspace/0e95d89c-8777-4bca-8fed-cceb767f4c2a/collection/38776245-f032af8b-c7ae-4a3f-b79b-e2e49374d11a?action=share&source=collection_link&creator=38776245"
+	},
+	"item": [
+		{
+			"name": "Создание объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем, что создание объекта возвращает статус 201 согласно требованиям задания\r",
+							"pm.test(\"Status code is 201\", () => {\r",
+							"pm.response.to.have.status(201);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем, что сервер вернул все необходимые поля\r",
+							"pm.test(\"Response contains required fields\", () => {\r",
+							"const json = pm.response.json();\r",
+							"pm.expect(json).to.have.property(\"id\");\r",
+							"pm.expect(json).to.have.property(\"name\");\r",
+							"pm.expect(json).to.have.property(\"data\");\r",
+							"pm.expect(json).to.have.property(\"createdAt\");\r",
+							"});\r",
+							"\r",
+							"// Сохраняем идентификатор созданного объекта\r",
+							"const json = pm.response.json();\r",
+							"pm.environment.set(\"objectId\", json.id);\r",
+							"console.log(\"Saved objectId:\", json.id);\r",
+							"\r",
+							"// Сохраняем данные объекта для последующих проверок\r",
+							"pm.environment.set(\"createdName\", json.name);\r",
+							"pm.environment.set(\"createdRole\", json.data.role);\r",
+							"console.log(\"Created object:\", json.name, json.data.role);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\"name\": \"QA Engineer_Test\",\r\n\"data\": { \"role\": \"API testing\" }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/objects",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Получение объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем успешное получение объекта\r",
+							"pm.test(\"Status code is 200\", () => {\r",
+							"pm.response.to.have.status(200);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем совпадение ID\r",
+							"pm.test(\"Object ID matches saved ID\", () => {\r",
+							"const json = pm.response.json();\r",
+							"pm.expect(json.id).to.equal(pm.environment.get(\"objectId\"));\r",
+							"console.log(\"Verified objectId:\", json.id);\r",
+							"});\r",
+							"\r",
+							"// Проверяем корректность сохранённых полей\r",
+							"pm.test(\"Object data matches initial values\", () => {\r",
+							"const json = pm.response.json();\r",
+							"pm.expect(json.name).to.equal(pm.environment.get(\"createdName\"));\r",
+							"pm.expect(json.data.role).to.equal(pm.environment.get(\"createdRole\"));\r",
+							"console.log(\"Verified name:\", json.name);\r",
+							"console.log(\"Verified role:\", json.data.role);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"packages": {},
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/objects/{{objectId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"{{objectId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Обновление объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем успешное обновление объекта\r",
+							"pm.test(\"Status code is 200\", () => {\r",
+							"pm.response.to.have.status(200);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем обновление полей\r",
+							"pm.test(\"Object fields successfully updated\", () => {\r",
+							"const json = pm.response.json();\r",
+							"pm.expect(json.name).to.equal(\"Senior QA Engineer\");\r",
+							"pm.expect(json.data.role).to.equal(\"API Lead\");\r",
+							"console.log(\"Updated name:\", json.name);\r",
+							"console.log(\"Updated role:\", json.data.role);\r",
+							"});\r",
+							"\r",
+							"// Проверяем наличие системного поля updatedAt\r",
+							"pm.test(\"Response contains updatedAt\", () => {\r",
+							"const json = pm.response.json();\r",
+							"pm.expect(json).to.have.property(\"updatedAt\");\r",
+							"console.log(\"UpdatedAt:\", json.updatedAt);\r",
+							"});\r",
+							"\r",
+							"// Сохраняем новые значения\r",
+							"const json = pm.response.json();\r",
+							"pm.environment.set(\"updatedName\", json.name);\r",
+							"pm.environment.set(\"updatedRole\", json.data.role);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Senior QA Engineer\",\r\n    \"data\": {\r\n        \"role\": \"API Lead\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/objects/{{objectId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"{{objectId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "обновление несуществующего объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем корректный статус ошибки\r",
+							"pm.test(\"Status code is 404\", () => {\r",
+							"pm.response.to.have.status(404);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем наличие описания ошибки\r",
+							"pm.test(\"Error description is present\", () => {\r",
+							"const json = pm.response.json();\r",
+							"const text = json.error || json.message;\r",
+							"pm.expect(text).to.be.a(\"string\").and.not.empty;\r",
+							"console.log(\"Error message:\", text);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Senior QA Engineer\",\r\n    \"data\": {\r\n        \"role\": \"API Lead\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/objects/ff8081819782e69e019ac75bc7da257finvalid-id`",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"ff8081819782e69e019ac75bc7da257finvalid-id`"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Удаление объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем, что логически DELETE должен возвращать 204\r",
+							"pm.test(\"Status code is 204\", () => {\r",
+							"pm.expect(pm.response.code).to.equal(204);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем, что тело ответа отсутствует\r",
+							"pm.test(\"Response body is empty\", () => {\r",
+							"const text = pm.response.text();\r",
+							"pm.expect(text.length).to.equal(0);\r",
+							"console.log(\"Response body length:\", text.length);\r",
+							"});\r",
+							"\r",
+							"// Отмечаем объект как удалённый\r",
+							"pm.environment.set(\"objectDeleted\", \"true\");\r",
+							"console.log(\"Object marked as deleted\");"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/objects/{{objectId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"{{objectId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Проверка удаленного объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем, что удалённый объект недоступен\r",
+							"pm.test(\"Deleted object returns 404\", () => {\r",
+							"pm.response.to.have.status(404);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем наличие описания ошибки\r",
+							"pm.test(\"Error message is present\", () => {\r",
+							"const json = pm.response.json();\r",
+							"const text = json.error || json.message;\r",
+							"pm.expect(text).to.be.a(\"string\").and.not.empty;\r",
+							"console.log(\"Error text:\", text);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/objects/{{objectId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"{{objectId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ПОВТОРНОЕ Удаление объекта",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем корректный статус ошибки\r",
+							"pm.test(\"Returns 404 for non-existing object\", () => {\r",
+							"pm.expect(pm.response.code).to.equal(404);\r",
+							"console.log(\"Returned status:\", pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Проверяем наличие текста ошибки\r",
+							"pm.test(\"Response contains error message\", () => {\r",
+							"const body = pm.response.json();\r",
+							"const text = body.error || body.message;\r",
+							"pm.expect(text).to.be.a(\"string\").and.not.empty;\r",
+							"console.log(\"Repeated delete error:\", text);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/objects/{{objectId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects",
+						"{{objectId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Очистка  переменных",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Очистка всех переменных кроме base_url\r",
+							"const env = pm.environment.toObject();\r",
+							"const keep = [\"base_url\"];\r",
+							"\r",
+							"Object.keys(env).forEach(key => {\r",
+							"if (!keep.includes(key)) {\r",
+							"pm.environment.unset(key);\r",
+							"console.log(\"Removed:\", key);\r",
+							"}\r",
+							"});\r",
+							"\r",
+							"console.log(\"Environment cleanup completed\");"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/objects",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"objects"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"// Генерируется UUID для каждого запроса в коллекции\r",
+					"const uuid = require('uuid').v4();\r",
+					"pm.environment.set(\"requestId\", uuid);\r",
+					"pm.request.headers.upsert({\r",
+					"    key: \"X-Request-Id\",\r",
+					"    value: uuid\r",
+					"});\r",
+					"console.log(\"🔹 Request ID:\", uuid);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"// Проверка времени отклика для всех запросов\r",
+					"pm.test(\"Response time < 1000ms\", function() {\r",
+					"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+					"});\r",
+					""
+				]
+			}
+		}
+	]
+}
